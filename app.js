@@ -264,10 +264,21 @@
   }
 
   /* ---------------- бейджи ---------------- */
+  // На локальном сервере бейджи идут через /api (обход CORS/DNS).
+  // На статичном хостинге тех же данных нет — берём напрямую с api.ivr.fi.
+  async function fetchBadgesJson(localUrl, directUrl) {
+    try {
+      const r = await fetch(localUrl);
+      if (r.ok) return await r.json();
+    } catch (e) { /* статичный хостинг */ }
+    const r2 = await fetch(directUrl);
+    if (!r2.ok) throw new Error("badges " + r2.status);
+    return await r2.json();
+  }
+
   async function loadGlobalBadges() {
     try {
-      const r = await fetch("/api/badges/global");
-      const j = await r.json();
+      const j = await fetchBadgesJson("/api/badges/global", "https://api.ivr.fi/v2/twitch/badges/global");
       const map = {};
       if (Array.isArray(j)) {
         for (const set of j) {
@@ -298,8 +309,10 @@
     if (!roomId) return;
     const token = roomId;
     try {
-      const r = await fetch(`/api/badges/channel?id=${encodeURIComponent(roomId)}`);
-      const j = await r.json();
+      const j = await fetchBadgesJson(
+        `/api/badges/channel?id=${encodeURIComponent(roomId)}`,
+        `https://api.ivr.fi/v2/twitch/badges/channel?id=${encodeURIComponent(roomId)}`
+      );
       if (state.roomId !== token) return;
       const map = {};
       if (j && j.badge_sets) {
