@@ -1,0 +1,14 @@
+# секреты OAuth — никогда не коммитим
+twitch-app.json
+twitch-session.json
+.oauth-state
+
+# прочее
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# локальные бэкапы
+*.bak
+*.log

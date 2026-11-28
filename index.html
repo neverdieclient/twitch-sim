@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2400 2800'%3E%3Cpath fill='%239147ff' d='M500 0L0 500v1800h600v500l500-500h400l900-900V0H500zm1700 1300l-400 400h-400l-350 350v-350H600V200h1600v1100z'/%3E%3Cpath fill='%239147ff' d='M1100 800h200v600h-200zm600 0h200v600h-200z'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="logo" href="#" aria-label="Twitch" id="logoBtn">
+      <svg viewBox="0 0 2400 2800" aria-hidden="true"><path d="M500 0L0 500v1800h600v500l500-500h400l900-900V0H500zm1700 1300l-400 400h-400l-350 350v-350H600V200h1600v1100z"/><path d="M1100 800h200v600h-200zm600 0h200v600h-200z"/></svg>
+    </a>
+    <nav class="topnav">
+      <a class="topnav-link" href="#" id="navBrowse">Отслеживаемое</a>
+      <a class="topnav-link" href="#" id="navWatch">Просмотр</a>
+      <button class="topnav-more" type="button" title="Ещё" id="navMore">⋯</button>
+    </nav>
+  </div>
+
+  <form class="search" id="searchForm" autocomplete="off">
+    <input id="searchInput" type="search" placeholder="Поиск" spellcheck="false">
+    <button class="search-btn" type="submit" aria-label="Найти">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 2a6.5 6.5 0 014.93 10.74l3.9 3.9-1.42 1.42-3.9-3.9A6.5 6.5 0 118.5 2zm0 2a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"/></svg>
+    </button>
+  </form>
+
+  <div class="topbar-right">
+    <button class="icon-btn" type="button" title="Уведомления" id="bellBtn">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a5 5 0 00-5 5v3.6L3.6 13.3c-.4.6 0 1.4.8 1.4h11.2c.8 0 1.2-.8.8-1.4L15 10.6V7a5 5 0 00-5-5zm0 16a2.5 2.5 0 002.45-2h-4.9A2.5 2.5 0 0010 18z"/></svg>
+      <span class="badge-dot" id="notifDot">0</span>
+    </button>
+    <button class="icon-btn" type="button" title="Шёпоты" id="whisperBtn">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14a1 1 0 011 1v9a1 1 0 01-1 1h-6.6L6 18.2V14H3a1 1 0 01-1-1V4a1 1 0 011-1z"/></svg>
+    </button>
+    <button class="icon-btn" type="button" title="Биты" id="bitsBtn">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.1 4.9 5.4.5-4 3.6 1.2 5.3L10 13l-4.7 2.8L6.5 10.5l-4-3.6 5.4-.5L10 1.5z"/></svg>
+    </button>
+    <div class="avatar-menu" id="topAvatarWrap">
+      <span class="avatar avatar-28" id="topAvatar">B</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout" id="layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <span class="side-head-title">Для вас</span>
+      <button class="side-collapse" type="button" title="Свернуть" id="collapseBtn">«</button>
+    </div>
+    <a class="side-item active" href="#" id="followedLink">
+      <svg class="side-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L2.2 7.9l5.4-.8L10 2.2z"/></svg>
+      <span>Отслеживаемые каналы</span>
+    </a>
+
+    <div class="side-section">
+      <ul class="channel-list" id="channelList"></ul>
+      <button class="side-more" id="sidebarMore" type="button">Показать ещё</button>
+    </div>
+
+    <div class="side-section">
+      <div class="side-label">Активные каналы</div>
+      <ul class="channel-list" id="activeList"></ul>
+      <button class="side-more" id="activeMore" type="button">Показать ещё</button>
+    </div>
+
+    <div class="side-section" id="alsoSection">
+      <div class="side-label" id="alsoTitle">Зрители также смотрят</div>
+      <ul class="channel-list" id="alsoList"></ul>
+    </div>
+
+    <div class="side-foot">
+      <div class="side-foot-line">Локальная копия Twitch</div>
+      <div class="side-foot-sub">Видео — официальный плеер Twitch.<br>Чат — зеркало канала (read-only).<br>Модерация — только у тебя.</div>
+    </div>
+  </aside>
+
+  <main class="main" id="mainScroll">
+    <section class="home hidden" id="home">
+      <div class="home-head">Активные каналы, которые могут вам понравиться</div>
+      <div class="home-sub">Прямые трансляции Twitch в реальном времени</div>
+      <div class="home-grid" id="homeGrid"></div>
+    </section>
+
+    <div class="player" id="playerWrap">
+      <iframe id="player" title="Плеер Twitch" allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe>
+      <div class="player-offline hidden" id="playerOffline">
+        <img id="offlineAvatar" alt="">
+        <div class="offline-title" id="offlineTitle">Канал не в сети</div>
+        <div class="offline-sub">Сейчас здесь нет трансляции</div>
+      </div>
+    </div>
+
+    <section class="stream">
+      <div class="stream-top">
+        <div class="stream-avatar">
+          <img id="streamAvatar" alt="" class="hidden"><span class="avatar-64" id="streamAvatarFallback">—</span>
+        </div>
+        <div class="stream-meta">
+          <div class="stream-namerow">
+            <h1 id="streamChannel">—</h1>
+            <svg class="verified hidden" id="streamVerified" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#9147ff"/><path d="M5.6 10.3l2.9 2.9 5.9-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="live-chip hidden" id="streamLive">В ЭФИРЕ</span>
+          </div>
+          <div class="stream-title" id="streamTitle">Загрузка…</div>
+          <div class="stream-sub">
+            <a href="#" class="stream-game" id="streamGame"></a>
+            <span class="lang-chip">Русский</span>
+            <span class="drops-chip">DropsВключены</span>
+            <span class="dot-sep" id="dot1">·</span>
+            <span class="viewers" id="streamViewers"></span>
+            <span class="dot-sep" id="dot2">·</span>
+            <span id="streamUptime"></span>
+          </div>
+        </div>
+        <div class="stream-actions">
+          <button class="btn-round" type="button" title="Отслеживать" id="heartBtn">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17l-1.4-1.3C4 11.5 1.5 9.2 1.5 6.4 1.5 4.2 3.2 2.5 5.4 2.5c1.3 0 2.5.6 3.3 1.5.8-.9 2-1.5 3.3-1.5 2.2 0 3.9 1.7 3.9 3.9 0 2.8-2.5 5.1-7.1 9.3L10 17z"/></svg>
+          </button>
+          <button class="btn-round" type="button" title="Уведомления" id="bellChannelBtn">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a5 5 0 00-5 5v3.6L3.6 13.3c-.4.6 0 1.4.8 1.4h11.2c.8 0 1.2-.8.8-1.4L15 10.6V7a5 5 0 00-5-5zm0 16a2.5 2.5 0 002.45-2h-4.9A2.5 2.5 0 0010 18z"/></svg>
+          </button>
+          <button class="btn-sub" type="button" id="subBtn">Подписаться</button>
+        </div>
+      </div>
+
+      <div class="stream-about">
+        <div class="about-head">О канале</div>
+        <p class="about-text" id="aboutText"></p>
+        <div class="about-tags">
+          <span class="tag">Русский</span>
+          <span class="tag">Общение</span>
+          <span class="tag">IRL</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="chat" id="chatCol">
+    <div class="chat-head">
+      <span class="chat-title">ЧАТ СТРИМА</span>
+      <span class="chat-rate" id="chatRate"></span>
+      <div class="chat-head-btns">
+        <span class="chat-conn" id="chatConn" title="Подключение к чату"></span>
+        <button class="chat-btn" id="modPanelBtn" type="button" title="Мод-панель">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l7 2.6v5.1c0 4.3-2.9 7.7-7 9.1-4.1-1.4-7-4.8-7-9.1V4.2l7-2.6z"/></svg>
+        </button>
+        <button class="chat-btn" id="chatSettingsBtn" type="button" title="Настройки чата">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.6A3.4 3.4 0 1010 13.4 3.4 3.4 0 0010 6.6zm7.4 4.6l1.4 1.1-1.7 2.9-1.7-.6c-.4.3-.9.6-1.3.8l-.3 1.8h-3.4l-.3-1.8c-.5-.2-.9-.4-1.3-.8l-1.7.6-1.7-2.9 1.4-1.1a5.7 5.7 0 010-1.6L2.5 8.5l1.7-2.9 1.7.6c.4-.3.9-.6 1.3-.8l.3-1.8h3.4l.3 1.8c.5.2.9.4 1.3.8l1.7-.6 1.7 2.9-1.4 1.1c.1.5.1 1.1 0 1.6z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="pinned hidden" id="pinned">
+      <span class="pin-ico">📌</span>
+      <span class="pinned-text" id="pinnedText"></span>
+      <button class="pinned-close" id="unpinBtn" type="button" title="Открепить">✕</button>
+    </div>
+
+    <div class="chat-body" id="chatBody"></div>
+
+    <button class="resume hidden" id="resumeBtn" type="button">Новые сообщения ↓</button>
+
+    <div class="mebar" id="meBar">
+      <span class="avatar avatar-24" id="meAvatar">B</span>
+      <span class="mebar-name" id="meName">—</span>
+      <span class="mebar-badges" id="meBadges"></span>
+      <span class="mebar-role" id="meRoleLabel">Зритель</span>
+      <button class="mebar-edit" id="roleBtn" type="button">Роль</button>
+    </div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <div class="composer-box">
+        <textarea id="chatInput" rows="1" maxlength="500" placeholder="Написать в чат" spellcheck="false"></textarea>
+        <div class="composer-tools">
+          <button class="composer-emote" id="emoteBtn" type="button" title="Эмоции 7TV">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm-3 5.2a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4zm6 0a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4zM5.6 12h8.8a4.5 4.5 0 01-8.8 0z"/></svg>
+          </button>
+          <span class="composer-count" id="composerCount">0/500</span>
+          <button class="btn-chat" id="sendBtn" type="submit">Чат</button>
+        </div>
+      </div>
+      <div class="composer-note"><span class="lock">🔒</span> Локальный чат — на Twitch ничего не отправляется</div>
+    </form>
+  </aside>
+</div>
+
+<!-- Панель роли и бейджей -->
+<div class="rolepanel" id="rolePanel">
+  <div class="rp-head">
+    <span>Твоя роль в чате</span>
+    <button class="rp-close" id="roleClose" type="button">✕</button>
+  </div>
+
+  <div class="rp-preview">
+    <span class="avatar avatar-28" id="rpAvatar">B</span>
+    <span class="rp-prev-name" id="rpName">—</span>
+    <span class="rp-prev-badges" id="rpBadges"></span>
+  </div>
+
+  <label class="rp-field">
+    <span>Ник</span>
+    <input id="rpNameInput" type="text" maxlength="25" value="">
+  </label>
+
+  <label class="rp-field">
+    <span>Аватар (URL)</span>
+    <input id="rpAvatarInput" type="text" placeholder="https://…">
+  </label>
+
+  <label class="rp-field">
+    <span>Цвет ника</span>
+    <input id="rpColor" type="color" value="#9147ff">
+  </label>
+
+  <div class="rp-label">Бейджи и статусы</div>
+  <div class="rp-grid" id="rpRoles">
+    <label><input type="checkbox" data-role="broadcaster"><span class="rp-role-name">Стример</span></label>
+    <label><input type="checkbox" data-role="moderator"><span class="rp-role-name">Модератор</span></label>
+    <label><input type="checkbox" data-role="leadmod"><span class="rp-role-name">Ведущий модератор</span></label>
+    <label><input type="checkbox" data-role="vip"><span class="rp-role-name">VIP</span></label>
+    <label><input type="checkbox" data-role="partner"><span class="rp-role-name">Партнёр</span></label>
+    <label><input type="checkbox" data-role="verified"><span class="rp-role-name">Галочка</span></label>
+    <label><input type="checkbox" data-role="staff"><span class="rp-role-name">Сотрудник Twitch</span></label>
+    <label><input type="checkbox" data-role="subscriber"><span class="rp-role-name">Сабскрайбер</span></label>
+    <label><input type="checkbox" data-role="founder"><span class="rp-role-name">Основатель</span></label>
+    <label><input type="checkbox" data-role="premium"><span class="rp-role-name">Прайм</span></label>
+    <label><input type="checkbox" data-role="turbo"><span class="rp-role-name">Турбо</span></label>
+    <label><input type="checkbox" data-role="subgifter"><span class="rp-role-name">Саб-гифтер</span></label>
+    <label><input type="checkbox" data-role="bits"><span class="rp-role-name">Биты</span></label>
+  </div>
+
+  <label class="rp-field rp-months">
+    <span>Месяцев подписки</span>
+    <input id="rpMonths" type="number" min="1" max="120" value="3">
+  </label>
+
+  <div class="rp-note" id="rpNote"></div>
+  <button class="rp-reset" id="roleReset" type="button">Сбросить роль</button>
+</div>
+
+<!-- Мод-панель -->
+<div class="modpanel" id="modPanel">
+  <div class="mp-head">
+    <span>Мод-панель</span>
+    <span class="mp-tag">локально</span>
+    <button class="rp-close" id="modClose" type="button">✕</button>
+  </div>
+  <div class="mp-body" id="modBody"></div>
+</div>
+
+<!-- Обзор / каталог каналов -->
+<div class="modal hidden" id="dirModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>Обзор</span>
+      <button class="rp-close" id="dirClose" type="button">✕</button>
+    </div>
+    <div class="dir-grid" id="dirGrid"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- Подключение Twitch-аккаунта -->
+<div class="modal hidden" id="oauthModal">
+  <div class="modal-card oauth-card">
+    <div class="modal-head">
+      <span>Подключить Twitch-аккаунт</span>
+      <button class="rp-close" id="oauthClose" type="button">✕</button>
+    </div>
+    <div class="oauth-body">
+      <div class="oauth-hero" id="oauthHero">
+        <span class="oauth-logo"><svg viewBox="0 0 2400 2800" aria-hidden="true"><path d="M500 0L0 500v1800h600v500l500-500h400l900-900V0H500zm1700 1300l-400 400h-400l-350 350v-350H600V200h1600v1100z"/><path d="M1100 800h200v600h-200zm600 0h200v600h-200z"/></svg></span>
+        <div>
+          <div class="oauth-title" id="oauthTitle">Войти через Twitch</div>
+          <div class="oauth-sub" id="oauthSub">Сайт получит доступ к твоим подпискам, аватару и бейджам. Пароль не передаётся.</div>
+        </div>
+      </div>
+
+      <div class="oauth-connected hidden" id="oauthConnected">
+        <div class="oauth-user">
+          <img id="oauthAvatar" alt="">
+          <div>
+            <div class="oauth-user-name" id="oauthUserName">—</div>
+            <div class="oauth-user-sub" id="oauthUserSub"></div>
+          </div>
+        </div>
+        <div class="oauth-actions">
+          <button type="button" class="oauth-btn primary" id="oauthSync">Синхронизировать подписки</button>
+          <button type="button" class="oauth-btn" id="oauthLogout">Отключить</button>
+        </div>
+      </div>
+
+      <div class="oauth-setup" id="oauthSetup">
+        <div class="oauth-step">1. Открой <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a> → <b>Register Your Application</b>.</div>
+        <div class="oauth-step">2. В <b>OAuth Redirect URLs</b> вставь адрес ниже, категория любая.</div>
+        <div class="oauth-uri" id="oauthUri">http://localhost:8777/auth/callback</div>
+        <div class="oauth-step">3. Скопируй <b>Client ID</b> и <b>Client Secret</b> сюда:</div>
+        <label class="oauth-field"><span>Client ID</span><input id="oauthClientId" type="text" autocomplete="off" spellcheck="false"></label>
+        <label class="oauth-field"><span>Client Secret</span><input id="oauthClientSecret" type="password" autocomplete="off"></label>
+        <button type="button" class="oauth-btn primary" id="oauthSave">Сохранить</button>
+        <div class="oauth-note">После сохранения откроется страница Twitch с кнопкой «Разрешить».</div>
+      </div>
+
+      <button type="button" class="oauth-btn primary oauth-allow" id="oauthAllow">Разрешить</button>
+      <div class="oauth-note hidden" id="oauthError">Не удалось подключить аккаунт. Проверь Client ID/Secret и Redirect URL.</div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=19"></script>
+</body>
+</html>
