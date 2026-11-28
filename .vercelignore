@@ -1,0 +1,6 @@
+twitch-app.json
+twitch-session.json
+.oauth-state
+server.py
+run.bat
+__pycache__/
