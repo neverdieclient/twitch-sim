@@ -1311,6 +1311,9 @@
 
   /* ---------------- канал ---------------- */
   function switchChannel(raw) {
+    document.body.classList.remove("home-mode");
+    const chatCol = document.querySelector("#chatCol");
+    if (chatCol) chatCol.classList.remove("hidden");
     const ch = cleanChannel(raw);
     if (!ch) return;
     closeMenus();
@@ -1555,6 +1558,9 @@
   function showHome() {
     closeMenus();
     closeAllPanels();
+    document.body.classList.add("home-mode");
+    const chatCol = document.querySelector("#chatCol");
+    if (chatCol) chatCol.classList.add("hidden");
     if (el.home) el.home.classList.remove("hidden");
     if (el.playerWrap) el.playerWrap.classList.add("hidden");
     if (el.streamSection) el.streamSection.classList.add("hidden");
@@ -2140,18 +2146,16 @@
     buildPlayerTools();
     buildEmotePicker();
     bindUI();
+    // Главный экран открываем сразу, не дожидаясь сетевых запросов.
+    const qs = new URLSearchParams(location.search);
+    const fromUrl = qs.get("channel");
+    const wantHome = !fromUrl || !!qs.get("home");
+    if (wantHome) showHome();
     syncMeUI();
     await loadGlobalBadges();
     await load7tv(null, state.me.id);
-    syncMeUI();
     await initOauth();
-
-    const fromUrl = new URLSearchParams(location.search).get("channel");
-    if (new URLSearchParams(location.search).get("home")) {
-      showHome();
-    } else {
-      switchChannel(fromUrl || state.follows[0] || "shadowkekw");
-    }
+    if (!wantHome) switchChannel(fromUrl);
     refreshSidebar();
     try { load7tv(state.roomId, state.me.id); } catch (e) { /* ignore */ }
 

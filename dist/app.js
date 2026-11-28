@@ -1311,6 +1311,9 @@
 
   /* ---------------- канал ---------------- */
   function switchChannel(raw) {
+    document.body.classList.remove("home-mode");
+    const chatCol = document.querySelector("#chatCol");
+    if (chatCol) chatCol.classList.remove("hidden");
     const ch = cleanChannel(raw);
     if (!ch) return;
     closeMenus();
@@ -1555,6 +1558,9 @@
   function showHome() {
     closeMenus();
     closeAllPanels();
+    document.body.classList.add("home-mode");
+    const chatCol = document.querySelector("#chatCol");
+    if (chatCol) chatCol.classList.add("hidden");
     if (el.home) el.home.classList.remove("hidden");
     if (el.playerWrap) el.playerWrap.classList.add("hidden");
     if (el.streamSection) el.streamSection.classList.add("hidden");
@@ -2148,7 +2154,6 @@
     syncMeUI();
     await loadGlobalBadges();
     await load7tv(null, state.me.id);
-    syncMeUI();
     await initOauth();
     if (!wantHome) switchChannel(fromUrl);
     refreshSidebar();

@@ -105,6 +105,8 @@ svg{fill:currentColor}
   height:calc(100vh - 50px);
 }
 body.nav-collapsed .layout{grid-template-columns:56px minmax(0,1fr) var(--chat-w)}
+body.home-mode .layout{grid-template-columns:var(--side-w) minmax(0,1fr)}
+body.nav-collapsed.home-mode .layout{grid-template-columns:56px minmax(0,1fr)}
 
 /* ---------- sidebar ---------- */
 .sidebar{
