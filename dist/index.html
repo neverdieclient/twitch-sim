@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2400 2800'%3E%3Cpath fill='%239147ff' d='M500 0L0 500v1800h600v500l500-500h400l900-900V0H500zm1700 1300l-400 400h-400l-350 350v-350H600V200h1600v1100z'/%3E%3Cpath fill='%239147ff' d='M1100 800h200v600h-200zm600 0h200v600h-200z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -77,8 +77,8 @@
     </div>
 
     <div class="side-foot">
-      <div class="side-foot-line">Локальная копия Twitch</div>
-      <div class="side-foot-sub">Видео — официальный плеер Twitch.<br>Чат — зеркало канала (read-only).<br>Модерация — только у тебя.</div>
+      <div class="side-foot-line">Twitch</div>
+      <div class="side-foot-sub">Видео — официальный плеер Twitch.<br>Чат канала в реальном времени.<br>Модерация — у команды канала.</div>
     </div>
   </aside>
 
@@ -187,7 +187,7 @@
           <button class="btn-chat" id="sendBtn" type="submit">Чат</button>
         </div>
       </div>
-      <div class="composer-note"><span class="lock">🔒</span> Локальный чат — на Twitch ничего не отправляется</div>
+      <div class="composer-note"><span class="lock">🔒</span> Сообщение видят все зрители канала</div>
     </form>
   </aside>
 </div>
@@ -250,7 +250,7 @@
 <div class="modpanel" id="modPanel">
   <div class="mp-head">
     <span>Мод-панель</span>
-    <span class="mp-tag">локально</span>
+    <span class="mp-tag">модерация</span>
     <button class="rp-close" id="modClose" type="button">✕</button>
   </div>
   <div class="mp-body" id="modBody"></div>
@@ -316,6 +316,6 @@
   </div>
 </div>
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>

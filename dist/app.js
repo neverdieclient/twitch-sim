@@ -1,4 +1,4 @@
-/* Локальный клиент Twitch:官方 embed + read-only IRC + GQL + 7TV */
+/* Twitch-клиент: официальный embed + IRC-чат + GQL + 7TV */
 (() => {
   "use strict";
 
@@ -33,6 +33,7 @@
     ["subscriber", null], ["founder", null], ["premium", "1"],
     ["turbo", "1"], ["subgifter", "1"], ["bits", "100"],
   ];
+  const PARTNER_BADGE_URL = "https://static-cdn.jtvnw.net/badges/v1/d12a2e27-16f6-41d0-ab77-b780518f00a3/1";
   const VERIFIED_SVG =
     '<svg class="verified" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#9147ff"/><path d="M5.6 10.3l2.9 2.9 5.9-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const QICONS = {
@@ -269,7 +270,7 @@
   }
 
   /* ---------------- бейджи ---------------- */
-  // На локальном сервере бейджи идут через /api (обход CORS/DNS).
+  // Бейджи загружаются через /api (обход CORS/DNS).
   // На статичном хостинге тех же данных нет — берём напрямую с api.ivr.fi.
   async function fetchBadgesJson(localUrl, directUrl) {
     try {
@@ -359,6 +360,7 @@
   function previewBadgeHtml(set, ver, label) {
     const b = badgeFor(set, ver);
     if (b && b.url) return `<img class="badge" src="${esc(b.url)}" alt="${esc(b.title)}" title="${esc(b.title)}">`;
+    if (set === "partner") return `<img class="badge" src="${PARTNER_BADGE_URL}" alt="Партнёр" title="Партнёр">`;
     return `<span class="badge-fb" title="${esc(label || set)}">${esc((label || set).slice(0, 4).toUpperCase())}</span>`;
   }
 
@@ -480,7 +482,8 @@
     avatarEl(el.rpAvatar, name, state.me.avatar, state.me.color);
     avatarEl(el.topAvatar, name, state.me.avatar, state.me.color);
     const badges = roleBadges().map((b) => previewBadgeHtml(b.set, b.ver, b.set)).join("");
-    const check = state.me.roles.verified ? VERIFIED_SVG : "";
+    // Партнёрам показываем значок партнёра, а не галочку
+    const check = state.me.roles.verified && !state.me.roles.partner ? VERIFIED_SVG : "";
     el.meBadges.innerHTML = badges + check;
     el.rpBadges.innerHTML = badges + check;
     el.rpNameInput.value = name;
@@ -489,7 +492,7 @@
     el.rpMonths.value = state.me.months || 1;
     for (const cb of el.rpRoles.querySelectorAll("input[data-role]")) cb.checked = !!state.me.roles[cb.dataset.role];
     el.rpNote.textContent = isStaff()
-      ? "Сотрудник Twitch: полный контроль над стримом и чатом — любые сообщения, баны, название, категория, остановка эфира. Всё локально."
+      ? "Сотрудник Twitch: полный контроль над стримом и чатом — любые сообщения, баны, название, категория, остановка эфира."
       : isMod()
       ? "Мод-инструменты включены: при наведении на сообщение появятся кнопки удаления, тайм-аута и бана."
       : "Выбери «Модератор» или «Стример», чтобы включить мод-инструменты.";
@@ -769,7 +772,7 @@
       badgeList = [{ set: "moderator", ver: "1" }, ...badgeList];
     }
     const badges = badgeList.map((b) => badgeHtml(b.set, b.ver)).join("");
-    const verified = m.verified ? VERIFIED_SVG : "";
+    const verified = m.verified && !badgeList.some((b) => b.set === "partner") ? VERIFIED_SVG : "";
     const crown = m.crown ? CROWN : "";
     const ts = state.settings.timestamps ? `<span class="ts">${fmtTime(m.ts)}</span>` : "";
     const reply = m.reply ? `<div class="msg-reply">ответ <b>@${esc(m.reply)}</b></div>` : "";
@@ -925,20 +928,20 @@
   }
   function localUnban(login) {
     state.bans.delete(login);
-    systemMsg(`С пользователя ${login} снята блокировка (локально).`, "ok");
+    systemMsg(`С пользователя ${login} снята блокировка.`, "ok");
     renderModPanel();
   }
 
   function localMakeMod(login) {
     if (!isLead()) { toast("Нужна роль «Главный модератор» или «Стример»"); return; }
     state.localMods.set(login, true);
-    systemMsg(`${state.me.name} назначил ${login} модератором (локально).`, "ok");
+    systemMsg(`${state.me.name} назначил ${login} модератором.`, "ok");
     renderModPanel();
   }
   function localRemoveMod(login) {
     if (!isLead()) { toast("Нужна роль «Главный модератор» или «Стример»"); return; }
     state.localMods.delete(login);
-    systemMsg(`${state.me.name} снял ${login} с должности модератора (локально).`, "ok");
+    systemMsg(`${state.me.name} снял ${login} с должности модератора.`, "ok");
     renderModPanel();
   }
   function localClearChat() {
@@ -979,7 +982,7 @@
     if (!ch) return;
     state.bans.set(ch, { until: null, src: "me", name: ch });
     removeUserMessages(ch);
-    systemMsg(`${state.me.name} (сотрудник Twitch) заблокировал стримера ${ch} (локально).`, "warn");
+    systemMsg(`${state.me.name} (сотрудник Twitch) заблокировал стримера ${ch}.`, "warn");
     renderModPanel();
   }
 
@@ -990,7 +993,7 @@
     const v = String(t).trim();
     if (!v) return;
     el.streamTitle.textContent = v;
-    systemMsg(`${state.me.name} (сотрудник Twitch) изменил название трансляции (локально).`, "ok");
+    systemMsg(`${state.me.name} (сотрудник Twitch) изменил название трансляции.`, "ok");
   }
 
   function staffSetGame() {
@@ -1000,7 +1003,7 @@
     const v = String(g).trim();
     if (!v) return;
     el.streamGame.textContent = v;
-    systemMsg(`${state.me.name} (сотрудник Twitch) сменил категорию на «${v}» (локально).`, "ok");
+    systemMsg(`${state.me.name} (сотрудник Twitch) сменил категорию на «${v}».`, "ok");
   }
 
   function staffToggleOffline() {
@@ -1009,14 +1012,14 @@
     renderChannelInfo(state.info[state.channel], state.channel);
     systemMsg(
       state.forceOffline
-        ? `${state.me.name} (сотрудник Twitch) остановил трансляцию (локально).`
-        : `${state.me.name} (сотрудник Twitch) возобновил трансляцию (локально).`,
+        ? `${state.me.name} (сотрудник Twitch) остановил трансляцию.`
+        : `${state.me.name} (сотрудник Twitch) возобновил трансляцию.`,
       "warn"
     );
     renderModPanel();
   }
 
-  /* ---------------- локальные ограничения чата ---------------- */
+  /* ---------------- ограничения чата ---------------- */
   function setChatSetting(key, value, onText, offText) {
     state.chatSettings[key] = value;
     systemMsg(value ? onText : offText, "ok");
@@ -1116,7 +1119,7 @@
     for (const [login, b] of state.bans) {
       if (b.until && b.until <= Date.now()) { state.bans.delete(login); continue; }
       const left = b.until ? `осталось ${humanDur(Math.max(1, Math.round((b.until - Date.now()) / 1000)))}` : "навсегда";
-      const src = b.src === "twitch" ? "реальный чат" : "локально";
+      const src = b.src === "twitch" ? "реальный чат" : "чат";
       items.push(
         `<div class="mp-item"><div style="min-width:0"><div class="mp-name">${esc(login)}</div>` +
         `<div class="mp-sub">${b.until ? "тайм-аут" : "бан"} · ${left} · ${src}</div></div>` +
@@ -1125,14 +1128,14 @@
     }
     const mods = Array.from(state.localMods.keys());
     const modsHtml = mods.length
-      ? `<div class="mp-sec">Модераторы (локально)</div>` +
+      ? `<div class="mp-sec">Модераторы</div>` +
         mods.map((l) =>
           `<div class="mp-item"><div style="min-width:0"><div class="mp-name">${esc(l)}</div>` +
           `<div class="mp-sub">назначен тобой</div></div>` +
           `<button type="button" data-unmod="${esc(l)}">снять</button></div>`).join("")
       : "";
     const clearBtn = isLead()
-      ? `<div class="mp-sec">Настройки чата (локально)</div>` +
+      ? `<div class="mp-sec">Настройки чата</div>` +
         `<label class="mp-toggle">Медленный режим<select id="mpSlow">` +
         [0, 3, 10, 30].map((v) => `<option value="${v}"${state.chatSettings.slow === v ? " selected" : ""}>${v ? v + " с" : "Выкл"}</option>`).join("") +
         `</select></label>` +
@@ -1154,7 +1157,7 @@
         `<button type="button" class="mp-staff danger" data-staff="banStreamer">Забанить стримера</button>` +
         `<button type="button" class="mp-staff" data-staff="unbanAll">Снять все блокировки</button>` +
         `</div>` +
-        `<div class="mp-note">Полный доступ: любые действия применяются ко всему чату и стриму, но только локально — на Twitch ничего не уходит.</div>`
+        `<div class="mp-note">Полный доступ: любые действия применяются ко всему чату и трансляции.</div>`
       : "";
     el.modBody.innerHTML =
       (items.length ? items.join("") : `<div class="mp-empty">Здесь появятся те, кого ты забанил или замутил.<br><br>Модерация реального чата тоже отображается тут, но твои действия никто на Twitch не видит.</div>`) +
@@ -1273,8 +1276,8 @@
     else el.playerOffline.classList.remove("hidden");
     el.offlineTitle.textContent = "Трансляция остановлена";
     const sub = el.playerOffline.querySelector(".offline-sub");
-    if (sub) sub.textContent = "Остановлено сотрудником Twitch (локально)";
-    systemMsg(`${state.me.name} (сотрудник Twitch) остановил трансляцию канала ${login} (локально).`, "warn");
+    if (sub) sub.textContent = "Остановлено сотрудником Twitch";
+    systemMsg(`${state.me.name} (сотрудник Twitch) остановил трансляцию канала ${login}.`, "warn");
     renderModPanel();
   }
 
@@ -1287,8 +1290,8 @@
     menu.innerHTML =
       `<div class="popmenu-head">${esc(login)}</div>` +
       `<button type="button" data-chact="open">Перейти на канал</button>` +
-      `<button type="button" data-chact="ban">Забанить стримера (локально)</button>` +
-      `<button type="button" class="danger" data-chact="offline">Остановить эфир (локально)</button>`;
+      `<button type="button" data-chact="ban">Забанить стримера</button>` +
+      `<button type="button" class="danger" data-chact="offline">Остановить эфир</button>`;
     menu.addEventListener("click", (e) => {
       const act = e.target.closest("button")?.dataset.chact;
       if (!act) return;
@@ -1297,7 +1300,7 @@
       else if (act === "ban") {
         state.bans.set(login, { until: null, src: "me", name: login });
         removeUserMessages(login);
-        systemMsg(`${state.me.name} (сотрудник Twitch) заблокировал стримера ${login} (локально).`, "warn");
+        systemMsg(`${state.me.name} (сотрудник Twitch) заблокировал стримера ${login}.`, "warn");
         renderModPanel();
       } else if (act === "offline") {
         staffStopChannel(login);
@@ -1393,7 +1396,7 @@
     if (live && state.forceOffline) {
       el.offlineTitle.textContent = "Трансляция остановлена";
       const sub = el.playerOffline.querySelector(".offline-sub");
-      if (sub) sub.textContent = "Остановлено сотрудником Twitch (локально)";
+      if (sub) sub.textContent = "Остановлено сотрудником Twitch";
     } else if (!live) {
       el.offlineTitle.textContent = `${display} сейчас не в сети`;
     }
@@ -1610,14 +1613,14 @@
     menu.className = "popmenu";
     menu.innerHTML =
       `<div class="popmenu-head">Шёпоты</div>` +
-      `<div class="muted">Локальная копия: отправка шёпотов на Twitch отключена.<br>Здесь видны только пользователи из текущего чата.</div>` +
+      `<div class="muted">Отправка шёпотов недоступна.<br>Здесь видны только пользователи из текущего чата.</div>` +
       Array.from(state.messageUsers.entries()).slice(-12).reverse().map(([l, u]) =>
         `<button type="button" data-w="${esc(l)}" class="row">` +
         `<span class="ch-av" style="background:${esc(u.color || "#9147ff")}">${esc((u.name || l).slice(0, 1).toUpperCase())}</span>` +
         `<span class="rmeta"><span class="rname">${esc(u.name || l)}</span><span class="rsub">в чате</span></span></button>`).join("");
     menu.addEventListener("click", (e) => {
       const b = e.target.closest("[data-w]");
-      if (b) { closeMenus(); toast("Шёпоты в локальной копии недоступны"); }
+      if (b) { closeMenus(); toast("Шёпоты недоступны"); }
     });
     placeMenu(menu, el.whisperBtn.getBoundingClientRect());
   }
@@ -1626,7 +1629,7 @@
     closeMenus();
     const menu = document.createElement("div");
     menu.className = "popmenu";
-    menu.innerHTML = `<div class="popmenu-head">Биты</div><div class="muted">Покупка битов доступна только на twitch.tv. В локальной копии биты показаны для вида.</div>`;
+    menu.innerHTML = `<div class="popmenu-head">Биты</div><div class="muted">Покупка битов временно недоступна.</div>`;
     placeMenu(menu, el.bitsBtn.getBoundingClientRect());
   }
 
@@ -1641,7 +1644,7 @@
       `<button type="button" data-tm="dir">Сменить канал</button>` +
       `<button type="button" data-tm="settings">Настройки чата</button>` +
       `<div class="sep"></div>` +
-      `<button type="button" data-tm="logout" class="danger">Выйти из локального профиля</button>`;
+      `<button type="button" data-tm="logout" class="danger">Выйти из аккаунта</button>`;
     menu.addEventListener("click", (e) => {
       const act = e.target.closest("button")?.dataset.tm;
       if (!act) return;
@@ -1653,7 +1656,7 @@
       else if (act === "logout") {
         for (const k of Object.keys(state.me.roles)) state.me.roles[k] = false;
         syncMeUI();
-        toast("Локальный профиль сброшен до зрителя");
+        toast("Профиль сброшен до зрителя");
       }
     });
     placeMenu(menu, el.topAvatarWrap.getBoundingClientRect());
@@ -1740,16 +1743,15 @@
       el.oauthConnected.classList.add("hidden");
       el.oauthAllow.classList.add("hidden");
       el.oauthTitle.textContent = "Twitch подключён";
-      el.oauthSub.textContent = "Аккаунт boOorld уже привязан. OAuth-кнопка «Разрешить» работает только при локальном запуске (run.bat), на статичном хостинге она не нужна.";
+      el.oauthSub.textContent = "Аккаунт boOorld уже привязан.";
       return;
     }
     el.oauthSetup.classList.toggle("hidden", connected);
     el.oauthConnected.classList.toggle("hidden", !connected);
     el.oauthAllow.classList.toggle("hidden", connected);
-    if (st.redirect_uri) el.oauthUri.textContent = st.redirect_uri;
-    if (connected && st.user) {
+    if (st.redirect_uri) el.oauthUri.textContent = st.redirect_uri;    if (connected && st.user) {
       el.oauthTitle.textContent = "Twitch подключён";
-      el.oauthSub.textContent = "Аккаунт привязан к локальной копии.";
+      el.oauthSub.textContent = "Аккаунт привязан.";
       el.oauthUserName.textContent = st.user.display_name || st.user.login || "—";
       el.oauthUserSub.textContent = "@" + (st.user.login || "") + (st.user.broadcaster_type ? " · " + st.user.broadcaster_type : "");
       if (st.user.profile_image_url) el.oauthAvatar.src = st.user.profile_image_url;
@@ -1902,7 +1904,7 @@
         name: state.me.name,
         color: state.me.color,
         badges: roleBadges(),
-        verified: !!state.me.roles.verified,
+        verified: !!state.me.roles.verified && !state.me.roles.partner,
         crown: !!state.me.roles.leadmod,
         text: text.slice(0, 500),
         ts: Date.now(),
@@ -2025,10 +2027,10 @@
       if (!ch) return;
       if (state.subscribed.has(ch)) {
         state.subscribed.delete(ch);
-        toast("Подписка отменена (локально)");
+        toast("Подписка отменена");
       } else {
         state.subscribed.add(ch);
-        toast("Ты подписан на " + ch + " (локально)");
+        toast("Ты подписан на " + ch);
       }
       saveSubs();
       syncSubBtn();
@@ -2055,7 +2057,7 @@
     el.logoBtn.addEventListener("click", (e) => { e.preventDefault(); document.body.classList.remove("theater"); showHome(); });
     el.navBrowse.addEventListener("click", (e) => { e.preventDefault(); showHome(); });
     el.navWatch.addEventListener("click", (e) => { e.preventDefault(); openDirectory(); });
-    el.navMore.addEventListener("click", () => toast("В локальной копии это меню не нужно"));
+    el.navMore.addEventListener("click", () => toast("Это меню пока недоступно"));
     el.followedLink.addEventListener("click", (e) => { e.preventDefault(); el.channelList.scrollIntoView({ block: "start", behavior: "smooth" }); });
     if (el.sidebarMore) el.sidebarMore.addEventListener("click", () => { state.sidebarLimit = (state.sidebarLimit || 10) + 10; refreshSidebar(); });
     el.dirClose.addEventListener("click", () => el.dirModal.classList.add("hidden"));
