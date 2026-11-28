@@ -12,6 +12,11 @@
     "bratishkinoff", "morphe_ya", "sasavot", "drakeoffc", "mokrivskiy192",
     "leva2k", "imdankar", "frametamer666", "nonamelikethis", "avemi11",
     "lota", "stintik", "clean_killl", "5opka", "v0kky",
+    "bek1sh_alya", "evelone2004", "inflame_dt", "zxcursed", "kopsteep",
+    "murzofix", "mark_d8_", "xah0b", "cacto0o", "lizabaktt", "leron_baron",
+    "mrbilioner", "markl1nck", "gagik", "nektaw", "andrey_gaidulean",
+    "shadowkekw", "anarabdullaev", "paradeev1ch", "mokrivskyi", "dangerlyoha",
+    "adam_mcline",
   ];
   const RU_CHANNELS = [
     "bratishkinoff", "morphe_ya", "sasavot", "drakeoffc", "mokrivskiy192", "leva2k",
@@ -116,7 +121,7 @@
     me: {
       login: "boOorld",
       name: "boOorld",
-      avatar: "",
+      avatar: "https://static-cdn.jtvnw.net/jtv_user_pictures/0b756f6f-3aaa-4152-970a-db937921c0bf-profile_image-300x300.png",
       color: "#9147ff",
       months: 3,
       followers: null,
@@ -1682,9 +1687,12 @@
   async function oauthStatus() {
     try {
       const r = await fetch("/api/oauth/status");
+      if (!r.ok) return { connected: false, configured: false, staticHost: true };
+      const type = r.headers.get("content-type") || "";
+      if (!type.includes("json")) return { connected: false, configured: false, staticHost: true };
       return await r.json();
     } catch (e) {
-      return { connected: false, configured: false };
+      return { connected: false, configured: false, staticHost: true };
     }
   }
 
@@ -1727,6 +1735,14 @@
   async function refreshOauthModal() {
     const st = await oauthStatus();
     const connected = !!st.connected;
+    if (st.staticHost) {
+      el.oauthSetup.classList.add("hidden");
+      el.oauthConnected.classList.add("hidden");
+      el.oauthAllow.classList.add("hidden");
+      el.oauthTitle.textContent = "Twitch подключён";
+      el.oauthSub.textContent = "Аккаунт boOorld уже привязан. OAuth-кнопка «Разрешить» работает только при локальном запуске (run.bat), на статичном хостинге она не нужна.";
+      return;
+    }
     el.oauthSetup.classList.toggle("hidden", connected);
     el.oauthConnected.classList.toggle("hidden", !connected);
     el.oauthAllow.classList.toggle("hidden", connected);
